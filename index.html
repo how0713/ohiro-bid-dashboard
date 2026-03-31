@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OHIRO 標案管理</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;700&family=Saira+Condensed:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #1B3A6B;
+    --navy-dark: #122850;
+    --navy-light: #2a4f8a;
+    --orange: #D97757;
+    --orange-light: #e8906e;
+    --bg: #f0f2f5;
+    --card: #ffffff;
+    --text: #1a1a2e;
+    --text-muted: #6b7280;
+    --border: #e2e8f0;
+    --red: #ef4444;
+    --yellow: #f59e0b;
+    --green: #22c55e;
+    --blue: #3b82f6;
+    --radius: 10px;
+    --shadow: 0 2px 12px rgba(27,58,107,0.10);
+    --shadow-lg: 0 8px 32px rgba(27,58,107,0.15);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Sans TC', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+  }
+
+  /* ─── HEADER ─────────────────────────────── */
+  header {
+    background: linear-gradient(135deg, var(--navy-dark) 0%, var(--navy) 60%, var(--navy-light) 100%);
+    color: #fff;
+    padding: 0 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+  }
+  .header-inner {
+    max-width: 900px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 56px;
+    gap: 12px;
+  }
+  .logo {
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    letter-spacing: 2px;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .logo span {
+    color: var(--orange);
+  }
+  .header-date {
+    font-family: 'Saira Condensed', sans-serif;
+    font-size: 13px;
+    color: rgba(255,255,255,0.6);
+    flex-shrink: 0;
+  }
+
+  /* ─── MAIN ────────────────────────────────── */
+  main {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px 16px 80px;
+  }
+
+  /* ─── STATS ROW ──────────────────────────── */
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .stat-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    box-shadow: var(--shadow);
+    border-left: 4px solid var(--border);
+  }
+  .stat-card.s-tracking { border-color: var(--blue); }
+  .stat-card.s-active   { border-color: var(--green); }
+  .stat-card.s-urgent   { border-color: var(--red); }
+  .stat-card.s-done     { border-color: var(--text-muted); }
+  .stat-num {
+    font-family: 'Oswald', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--navy);
+  }
+  .stat-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 3px;
+  }
+
+  /* ─── TOOLBAR ────────────────────────────── */
+  .toolbar {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--card);
+    border-radius: 8px;
+    padding: 3px;
+    box-shadow: var(--shadow);
+  }
+  .tab-btn {
+    border: none;
+    background: transparent;
+    padding: 5px 12px;
+    border-radius: 6px;
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: 12px;
+    cursor: pointer;
+    color: var(--text-muted);
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .tab-btn.active {
+    background: var(--navy);
+    color: #fff;
+    font-weight: 700;
+  }
+  .search-box {
+    flex: 1;
+    min-width: 140px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: 13px;
+    outline: none;
+    background: var(--card);
+    transition: border-color 0.15s;
+  }
+  .search-box:focus { border-color: var(--navy); }
+  .add-btn {
+    background: var(--orange);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 7px 16px;
+    font-family: 'Oswald', sans-serif;
+    font-size: 14px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s, transform 0.1s;
+    box-shadow: 0 2px 8px rgba(217,119,87,0.4);
+  }
+  .add-btn:hover { background: var(--orange-light); transform: translateY(-1px); }
+
+  /* ─── CARD LIST ──────────────────────────── */
+  #card-list { display: flex; flex-direction: column; gap: 10px; }
+
+  .bid-card {
+    background: var(--card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1.5px solid var(--border);
+    overflow: hidden;
+    transition: box-shadow 0.2s;
+  }
+  .bid-card:hover { box-shadow: var(--shadow-lg); }
+
+  /* card header (always visible) */
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .status-dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .dot-red    { background: var(--red);    box-shadow: 0 0 6px rgba(239,68,68,.5); }
+  .dot-yellow { background: var(--yellow); box-shadow: 0 0 6px rgba(245,158,11,.5); }
+  .dot-green  { background: var(--green);  box-shadow: 0 0 6px rgba(34,197,94,.5); }
+  .dot-blue   { background: var(--blue);   box-shadow: 0 0 6px rgba(59,130,246,.5); }
+
+  .card-title-block { flex: 1; min-width: 0; }
+  .card-title {
+    font-family: 'Noto Sans TC', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--navy);
+  }
+  .card-meta {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 2px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .card-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .badge {
+    font-family: 'Saira Condensed', sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 99px;
+    letter-spacing: 0.5px;
+  }
+  .badge-urgent { background: rgba(239,68,68,.12); color: var(--red); }
+  .badge-type   { background: rgba(27,58,107,.08); color: var(--navy); }
+  .badge-track  { background: rgba(59,130,246,.12); color: var(--blue); }
+  .badge-active { background: rgba(34,197,94,.12); color: #16a34a; }
+  .badge-done   { background: rgba(107,114,128,.12); color: var(--text-muted); }
+
+  .chevron {
+    color: var(--text-muted);
+    font-size: 14px;
+    transition: transform 0.2s;
+    line-height: 1;
+  }
+  .card-expanded .chevron { transform: rotate(180deg); }
+
+  /* card body (expandable) */
+  .card-body {
+    display: none;
+    padding: 0 14px 14px;
+    border-top: 1px solid var(--border);
+  }
+  .card-expanded .card-body { display: block; }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px 16px;
+    padding: 12px 0;
+  }
+  .info-item label {
+    font-size: 10px;
+    color: var(--text-muted);
+    display: block;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 2px;
+  }
+  .info-item span {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+  }
+  .info-item span.amount {
+    font-family: 'Saira Condensed', sans-serif;
+    font-size: 15px;
+    color: var(--navy);
+    font-weight: 600;
+  }
+
+  /* todos */
+  .todos-section { margin-top: 8px; }
+  .todos-title {
+    font-family: 'Oswald', sans-serif;
+    font-size: 12px;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .todo-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    border-radius: 6px;
+    background: var(--bg);
+    margin-bottom: 4px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .todo-item:hover { background: #e8edf5; }
+  .todo-item.done { opacity: 0.5; }
+  .todo-item.done .todo-text { text-decoration: line-through; }
+  .todo-check {
+    width: 16px; height: 16px;
+    border: 2px solid var(--navy);
+    border-radius: 4px;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+  }
+  .todo-item.done .todo-check {
+    background: var(--navy);
+    border-color: var(--navy);
+  }
+  .todo-check-inner { color: #fff; font-size: 10px; display: none; }
+  .todo-item.done .todo-check-inner { display: block; }
+  .todo-text { flex: 1; font-size: 13px; }
+  .todo-due {
+    font-family: 'Saira Condensed', sans-serif;
+    font-size: 11px;
+    color: var(--text-muted);
+    flex-shrink: 0;
+  }
+  .todo-due.urgent { color: var(--red); font-weight: 600; }
+
+  .add-todo-row {
+    display: flex;
+    gap: 6px;
+    margin-top: 6px;
+  }
+  .add-todo-input {
+    flex: 1;
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: 12px;
+    outline: none;
+  }
+  .add-todo-input:focus { border-color: var(--navy); }
+  .add-todo-date {
+    border: 1.5px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 8px;
+    font-size: 12px;
+    outline: none;
+    width: 130px;
+  }
+  .add-todo-btn {
+    background: var(--navy);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 5px 12px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .add-todo-btn:hover { background: var(--navy-light); }
+
+  /* card actions */
+  .card-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+  .action-btn {
+    border: 1.5px solid var(--border);
+    background: transparent;
+    border-radius: 6px;
+    padding: 4px 12px;
+    font-size: 12px;
+    cursor: pointer;
+    color: var(--text-muted);
+    transition: all 0.15s;
+  }
+  .action-btn:hover { border-color: var(--navy); color: var(--navy); }
+  .action-btn.danger:hover { border-color: var(--red); color: var(--red); }
+
+  /* notes */
+  .notes-val {
+    font-size: 12px;
+    color: var(--text-muted);
+    background: var(--bg);
+    border-radius: 6px;
+    padding: 6px 10px;
+    margin-top: 8px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+  }
+
+  /* ─── MODAL ──────────────────────────────── */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: 200;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .modal-overlay.open {
+    display: flex;
+    animation: fadeIn 0.15s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  .modal {
+    background: var(--card);
+    border-radius: 16px 16px 0 0;
+    width: 100%;
+    max-width: 560px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 24px 20px 32px;
+    animation: slideUp 0.2s ease;
+  }
+  @keyframes slideUp { from { transform: translateY(40px); } to { transform: translateY(0); } }
+  .modal-title {
+    font-family: 'Oswald', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--navy);
+    margin-bottom: 16px;
+    letter-spacing: 1px;
+  }
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .form-row.full { grid-template-columns: 1fr; }
+  .form-group label {
+    font-size: 11px;
+    color: var(--text-muted);
+    display: block;
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .form-group input,
+  .form-group select,
+  .form-group textarea {
+    width: 100%;
+    border: 1.5px solid var(--border);
+    border-radius: 7px;
+    padding: 7px 10px;
+    font-family: 'Noto Sans TC', sans-serif;
+    font-size: 13px;
+    outline: none;
+    background: #fff;
+    transition: border-color 0.15s;
+  }
+  .form-group input:focus,
+  .form-group select:focus,
+  .form-group textarea:focus { border-color: var(--navy); }
+  .form-group textarea { resize: vertical; min-height: 60px; }
+  .modal-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .btn-primary {
+    flex: 1;
+    background: var(--navy);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 10px;
+    font-family: 'Oswald', sans-serif;
+    font-size: 15px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .btn-primary:hover { background: var(--navy-light); }
+  .btn-cancel {
+    background: transparent;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-size: 13px;
+    cursor: pointer;
+    color: var(--text-muted);
+  }
+
+  /* ─── EMPTY STATE ────────────────────────── */
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--text-muted);
+  }
+  .empty-state .icon { font-size: 48px; margin-bottom: 12px; }
+  .empty-state p { font-size: 14px; }
+
+  /* ─── RESPONSIVE ─────────────────────────── */
+  @media (max-width: 520px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .info-grid { grid-template-columns: 1fr; }
+    .form-row { grid-template-columns: 1fr; }
+    .add-todo-date { width: 110px; }
+  }
+
+  /* sync bar */
+  .data-bar {
+    display: flex;
+    gap: 6px;
+    justify-content: flex-end;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .data-btn {
+    font-size: 11px;
+    border: 1.5px solid var(--border);
+    background: var(--card);
+    border-radius: 6px;
+    padding: 4px 10px;
+    cursor: pointer;
+    color: var(--text-muted);
+    transition: all 0.15s;
+  }
+  .data-btn:hover { border-color: var(--navy); color: var(--navy); }
+  .sync-status {
+    font-family: 'Saira Condensed', sans-serif;
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--text-muted);
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: var(--card);
+    border: 1.5px solid var(--border);
+  }
+  .sync-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--text-muted);
+    flex-shrink: 0;
+  }
+  .sync-status.syncing .sync-dot { background: var(--yellow); animation: pulse 1s infinite; }
+  .sync-status.ok      .sync-dot { background: var(--green); }
+  .sync-status.error   .sync-dot { background: var(--red); }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  /* ─── SETUP OVERLAY ─────────────────────────── */
+  .setup-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(18,40,80,0.92);
+    z-index: 300;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .setup-overlay.open { display: flex; }
+  .setup-box {
+    background: var(--card);
+    border-radius: 16px;
+    padding: 28px 24px 24px;
+    width: 100%;
+    max-width: 400px;
+    box-shadow: var(--shadow-lg);
+  }
+  .setup-logo {
+    font-family: 'Oswald', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--navy);
+    letter-spacing: 2px;
+    margin-bottom: 4px;
+  }
+  .setup-logo span { color: var(--orange); }
+  .setup-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-bottom: 20px;
+    line-height: 1.5;
+  }
+  .setup-box .form-group { margin-bottom: 12px; }
+  .setup-hint {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 14px;
+    line-height: 1.6;
+    background: var(--bg);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .setup-hint a { color: var(--navy); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">OHIRO <span>標案</span></div>
+    <div class="header-date" id="today-date"></div>
+  </div>
+</header>
+
+<main>
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat-card s-tracking">
+      <div class="stat-num" id="cnt-tracking">0</div>
+      <div class="stat-label">追蹤中</div>
+    </div>
+    <div class="stat-card s-active">
+      <div class="stat-num" id="cnt-active">0</div>
+      <div class="stat-label">履約中</div>
+    </div>
+    <div class="stat-card s-urgent">
+      <div class="stat-num" id="cnt-urgent">0</div>
+      <div class="stat-label">本週到期</div>
+    </div>
+    <div class="stat-card s-done">
+      <div class="stat-num" id="cnt-done">0</div>
+      <div class="stat-label">已結案</div>
+    </div>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="all">全部</button>
+      <button class="tab-btn" data-tab="tracking">追蹤中</button>
+      <button class="tab-btn" data-tab="active">履約中</button>
+      <button class="tab-btn" data-tab="done">已結案</button>
+    </div>
+    <input class="search-box" placeholder="搜尋案名、機關…" id="search-input">
+    <button class="add-btn" id="add-btn">＋ 新增標案</button>
+  </div>
+
+  <!-- Data bar -->
+  <div class="data-bar">
+    <div class="sync-status" id="sync-status">
+      <div class="sync-dot"></div>
+      <span id="sync-label">載入中…</span>
+    </div>
+    <button class="data-btn" id="sync-btn">↻ 立即同步</button>
+    <button class="data-btn" id="export-btn">⬇ 匯出</button>
+    <label class="data-btn" style="cursor:pointer;">⬆ 匯入<input type="file" id="import-file" accept=".json" style="display:none"></label>
+  </div>
+
+  <!-- Card List -->
+  <div id="card-list"></div>
+</main>
+
+
+<!-- Setup Modal -->
+<div class="setup-overlay" id="setup-overlay">
+  <div class="setup-box">
+    <div class="setup-logo">OHIRO <span>標案</span></div>
+    <div class="setup-sub">首次使用請填入 GitHub Gist 設定，<br>資料將儲存在此裝置，不會寫入程式碼。</div>
+    <div class="form-group">
+      <label>Gist ID（32位英數字）</label>
+      <input type="text" id="cfg-gist-id" placeholder="520b3982e7670d3db47380...">
+    </div>
+    <div class="form-group">
+      <label>GitHub Token（ghp_ 開頭）</label>
+      <input type="password" id="cfg-gist-token" placeholder="ghp_...">
+    </div>
+    <div class="modal-actions" style="margin-top:16px;">
+      <button class="btn-primary" id="cfg-save">儲存並連線</button>
+    </div>
+    <div class="setup-hint">
+      尚未建立？<br>
+      1. <a href="https://gist.github.com" target="_blank">gist.github.com</a> 建立 secret gist，檔名 <b>ohiro_bids.json</b>，內容填 <b>[]</b><br>
+      2. <a href="https://github.com/settings/tokens" target="_blank">github.com/settings/tokens</a> 產生 token，只勾 <b>gist</b> 權限
+    </div>
+  </div>
+</div>
+
+<!-- Add/Edit Modal -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <div class="modal-title" id="modal-title">新增標案</div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>機關簡稱</label>
+        <input type="text" id="f-org-short" placeholder="吉安國中">
+      </div>
+      <div class="form-group">
+        <label>機關完整名稱</label>
+        <input type="text" id="f-org-full" placeholder="花蓮縣立吉安國民中學">
+      </div>
+    </div>
+    <div class="form-row full">
+      <div class="form-group">
+        <label>案名</label>
+        <input type="text" id="f-name" placeholder="115年度家政教室電力改善工程">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>採購類型</label>
+        <select id="f-type">
+          <option value="工程">工程</option>
+          <option value="財物">財物</option>
+          <option value="勞務">勞務</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>狀態</label>
+        <select id="f-status">
+          <option value="tracking">追蹤中</option>
+          <option value="active">履約中</option>
+          <option value="done">已結案</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>預算金額（元）</label>
+        <input type="number" id="f-budget" placeholder="500000">
+      </div>
+      <div class="form-group">
+        <label>決標金額（元）</label>
+        <input type="number" id="f-amount" placeholder="得標後填">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>截標日</label>
+        <input type="date" id="f-deadline">
+      </div>
+      <div class="form-group">
+        <label>履約期限</label>
+        <input type="date" id="f-contract-end">
+      </div>
+    </div>
+    <div class="form-row full">
+      <div class="form-group">
+        <label>備註</label>
+        <textarea id="f-notes" placeholder="押標金、保證金、承辦人等補充…"></textarea>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" id="modal-cancel">取消</button>
+      <button class="btn-primary" id="modal-save">儲存</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────
+//  CONFIG — 從 localStorage 讀取，不寫進程式碼
+// ─────────────────────────────────────────────
+const GIST_FILE   = 'ohiro_bids.json';
+const STORAGE_KEY = 'ohiro_bids_v1';
+const CFG_KEY     = 'ohiro_gist_cfg';
+
+function getCfg() {
+  try { return JSON.parse(localStorage.getItem(CFG_KEY)) || {}; } catch { return {}; }
+}
+function saveCfg(cfg) { localStorage.setItem(CFG_KEY, JSON.stringify(cfg)); }
+function getGistId()    { return getCfg().gistId    || ''; }
+function getGistToken() { return getCfg().gistToken || ''; }
+
+// ─────────────────────────────────────────────
+//  DATA LAYER
+// ─────────────────────────────────────────────
+function loadLocal() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+  catch { return []; }
+}
+function saveLocal(data) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+function genId() {
+  return 'bid_' + Date.now() + '_' + Math.random().toString(36).slice(2,6);
+}
+
+let bids = loadLocal();
+
+// ─── GIST SYNC ────────────────────────────────
+let syncTimer = null;
+
+function setSyncStatus(state, text) {
+  const el = document.getElementById('sync-status');
+  const lb = document.getElementById('sync-label');
+  if (!el) return;
+  el.className = 'sync-status ' + state;
+  lb.textContent = text;
+}
+
+async function gistRead() {
+  const GIST_ID = getGistId(); const GIST_TOKEN = getGistToken();
+  if (!GIST_ID || !GIST_TOKEN) { setSyncStatus('error', '尚未設定'); showSetup(); return; }
+  setSyncStatus('syncing', '讀取中…');
+  try {
+    const res = await fetch(`https://api.github.com/gists/${GIST_ID}`, {
+      headers: {
+        'Authorization': `token ${GIST_TOKEN}`,
+        'Accept': 'application/vnd.github.v3+json'
+      }
+    });
+    if (!res.ok) throw new Error(res.status);
+    const data = await res.json();
+    const content = data.files[GIST_FILE]?.content;
+    if (!content) throw new Error('no file');
+    const remote = JSON.parse(content);
+    if (!Array.isArray(remote)) throw new Error('bad format');
+    bids = remote;
+    saveLocal(bids);
+    setSyncStatus('ok', '已同步 ' + new Date().toLocaleTimeString('zh-TW', {hour:'2-digit',minute:'2-digit'}));
+    render();
+  } catch(e) {
+    setSyncStatus('error', '讀取失敗');
+    console.error('gistRead error', e);
+  }
+}
+
+async function gistWrite() {
+  const GIST_ID = getGistId(); const GIST_TOKEN = getGistToken();
+  if (!GIST_ID || !GIST_TOKEN) return;
+  setSyncStatus('syncing', '儲存中…');
+  try {
+    const body = { files: { [GIST_FILE]: { content: JSON.stringify(bids, null, 2) } } };
+    const res = await fetch(`https://api.github.com/gists/${GIST_ID}`, {
+      method: 'PATCH',
+      headers: {
+        'Authorization': `token ${GIST_TOKEN}`,
+        'Accept': 'application/vnd.github.v3+json',
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(body)
+    });
+    if (!res.ok) throw new Error(res.status);
+    setSyncStatus('ok', '已同步 ' + new Date().toLocaleTimeString('zh-TW', {hour:'2-digit',minute:'2-digit'}));
+  } catch(e) {
+    setSyncStatus('error', '儲存失敗');
+    console.error('gistWrite error', e);
+  }
+}
+
+// 每次 save 後延遲 1.5 秒寫入 Gist（debounce，避免頻繁 API）
+function save(data) {
+  saveLocal(data);
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => gistWrite(), 1500);
+}
+
+// ─────────────────────────────────────────────
+//  HELPERS
+// ─────────────────────────────────────────────
+function today() {
+  const d = new Date();
+  d.setHours(0,0,0,0);
+  return d;
+}
+function daysUntil(dateStr) {
+  if (!dateStr) return null;
+  const d = new Date(dateStr);
+  d.setHours(0,0,0,0);
+  return Math.round((d - today()) / 86400000);
+}
+function fmtDate(str) {
+  if (!str) return '—';
+  const d = new Date(str);
+  return `${d.getFullYear()-1911}/${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')}`;
+}
+function fmtMoney(n) {
+  if (!n && n !== 0) return '—';
+  return Number(n).toLocaleString('zh-TW') + ' 元';
+}
+
+function getStatusDot(bid) {
+  if (bid.status === 'tracking') return 'dot-blue';
+  if (bid.status === 'done') return 'dot-green';
+  const pending = (bid.todos || []).filter(t => !t.done);
+  let minDays = Infinity;
+  pending.forEach(t => {
+    const d = daysUntil(t.due);
+    if (d !== null && d < minDays) minDays = d;
+  });
+  if (minDays <= 3) return 'dot-red';
+  if (minDays <= 7) return 'dot-yellow';
+  return 'dot-green';
+}
+
+function hasUrgent(bid) {
+  if (bid.status !== 'active') return false;
+  return (bid.todos || []).some(t => !t.done && daysUntil(t.due) !== null && daysUntil(t.due) <= 3);
+}
+
+function weekUrgentCount() {
+  return bids.filter(b => b.status === 'active' && (b.todos||[]).some(t => !t.done && daysUntil(t.due) !== null && daysUntil(t.due) <= 7)).length;
+}
+
+// ─────────────────────────────────────────────
+//  RENDER
+// ─────────────────────────────────────────────
+let currentTab = 'all';
+let currentSearch = '';
+let expandedIds = new Set();
+
+function render() {
+  updateStats();
+  renderCards();
+}
+
+function updateStats() {
+  document.getElementById('cnt-tracking').textContent = bids.filter(b=>b.status==='tracking').length;
+  document.getElementById('cnt-active').textContent   = bids.filter(b=>b.status==='active').length;
+  document.getElementById('cnt-urgent').textContent   = weekUrgentCount();
+  document.getElementById('cnt-done').textContent     = bids.filter(b=>b.status==='done').length;
+}
+
+function filteredBids() {
+  return bids.filter(b => {
+    if (currentTab !== 'all' && b.status !== currentTab) return false;
+    if (currentSearch) {
+      const q = currentSearch.toLowerCase();
+      return (b.name||'').toLowerCase().includes(q) ||
+             (b.orgShort||'').toLowerCase().includes(q) ||
+             (b.orgFull||'').toLowerCase().includes(q);
+    }
+    return true;
+  });
+}
+
+function renderCards() {
+  const list = document.getElementById('card-list');
+  const data = filteredBids();
+  if (!data.length) {
+    list.innerHTML = `<div class="empty-state"><div class="icon">📋</div><p>沒有符合的標案</p></div>`;
+    return;
+  }
+  list.innerHTML = data.map(bid => renderCard(bid)).join('');
+
+  // event delegation
+  list.querySelectorAll('.card-header').forEach(el => {
+    el.addEventListener('click', () => {
+      const id = el.closest('.bid-card').dataset.id;
+      if (expandedIds.has(id)) expandedIds.delete(id);
+      else expandedIds.add(id);
+      renderCards();
+    });
+  });
+  list.querySelectorAll('.todo-item').forEach(el => {
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const bidId = el.closest('.bid-card').dataset.id;
+      const todoIdx = parseInt(el.dataset.idx);
+      const bid = bids.find(b=>b.id===bidId);
+      if (bid) {
+        bid.todos[todoIdx].done = !bid.todos[todoIdx].done;
+        save(bids);
+        render();
+      }
+    });
+  });
+  list.querySelectorAll('.add-todo-btn').forEach(el => {
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const bidId = el.closest('.bid-card').dataset.id;
+      const row = el.closest('.add-todo-row');
+      const textEl = row.querySelector('.add-todo-input');
+      const dateEl = row.querySelector('.add-todo-date');
+      const text = textEl.value.trim();
+      if (!text) return;
+      const bid = bids.find(b=>b.id===bidId);
+      if (bid) {
+        bid.todos = bid.todos || [];
+        bid.todos.push({ text, due: dateEl.value, done: false });
+        save(bids);
+        render();
+      }
+    });
+  });
+  list.querySelectorAll('.btn-edit').forEach(el => {
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const id = el.closest('.bid-card').dataset.id;
+      openModal(id);
+    });
+  });
+  list.querySelectorAll('.btn-delete').forEach(el => {
+    el.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const id = el.closest('.bid-card').dataset.id;
+      if (confirm('確認刪除這筆標案？')) {
+        bids = bids.filter(b=>b.id!==id);
+        expandedIds.delete(id);
+        save(bids);
+        render();
+      }
+    });
+  });
+}
+
+function renderCard(bid) {
+  const isExpanded = expandedIds.has(bid.id);
+  const dot = getStatusDot(bid);
+  const urgent = hasUrgent(bid);
+
+  const statusBadge = {
+    tracking: '<span class="badge badge-track">追蹤中</span>',
+    active:   '<span class="badge badge-active">履約中</span>',
+    done:     '<span class="badge badge-done">已結案</span>',
+  }[bid.status] || '';
+
+  const todosHtml = (bid.todos||[]).map((t,i) => {
+    const days = daysUntil(t.due);
+    const dueCls = days !== null && days <= 3 && !t.done ? 'urgent' : '';
+    const dueText = t.due ? fmtDate(t.due) : '';
+    return `<div class="todo-item${t.done?' done':''}" data-idx="${i}">
+      <div class="todo-check"><span class="todo-check-inner">✓</span></div>
+      <span class="todo-text">${esc(t.text)}</span>
+      ${dueText ? `<span class="todo-due ${dueCls}">${dueText}</span>` : ''}
+    </div>`;
+  }).join('');
+
+  return `<div class="bid-card${isExpanded?' card-expanded':''}" data-id="${bid.id}">
+    <div class="card-header">
+      <div class="status-dot ${dot}"></div>
+      <div class="card-title-block">
+        <div class="card-title">${esc(bid.name||'（未命名）')}</div>
+        <div class="card-meta">
+          <span>${esc(bid.orgShort||bid.orgFull||'—')}</span>
+          ${bid.deadline ? `<span>截標 ${fmtDate(bid.deadline)}</span>` : ''}
+          ${bid.amount ? `<span>${fmtMoney(bid.amount)}</span>` : (bid.budget ? `<span>預算 ${fmtMoney(bid.budget)}</span>` : '')}
+        </div>
+      </div>
+      <div class="card-right">
+        ${urgent ? '<span class="badge badge-urgent">緊急</span>' : ''}
+        <span class="badge badge-type">${esc(bid.type||'—')}</span>
+        ${statusBadge}
+        <span class="chevron">▾</span>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="info-grid">
+        <div class="info-item"><label>機關</label><span>${esc(bid.orgFull||bid.orgShort||'—')}</span></div>
+        <div class="info-item"><label>採購類型</label><span>${esc(bid.type||'—')}</span></div>
+        <div class="info-item"><label>預算金額</label><span class="amount">${fmtMoney(bid.budget)}</span></div>
+        <div class="info-item"><label>決標金額</label><span class="amount">${fmtMoney(bid.amount)}</span></div>
+        <div class="info-item"><label>截標日</label><span>${fmtDate(bid.deadline)}</span></div>
+        <div class="info-item"><label>履約期限</label><span>${fmtDate(bid.contractEnd)}</span></div>
+      </div>
+      ${bid.notes ? `<div class="notes-val">${esc(bid.notes)}</div>` : ''}
+      <div class="todos-section">
+        <div class="todos-title">待辦事項</div>
+        ${todosHtml || '<div style="font-size:12px;color:var(--text-muted);padding:4px 0;">尚無待辦</div>'}
+        <div class="add-todo-row">
+          <input class="add-todo-input" placeholder="新增待辦…">
+          <input class="add-todo-date" type="date">
+          <button class="add-todo-btn">＋</button>
+        </div>
+      </div>
+      <div class="card-actions">
+        <button class="action-btn btn-edit">✎ 編輯</button>
+        <button class="action-btn danger btn-delete">✕ 刪除</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function esc(str) {
+  return String(str||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ─────────────────────────────────────────────
+//  MODAL
+// ─────────────────────────────────────────────
+let editingId = null;
+
+function openModal(id) {
+  editingId = id || null;
+  const overlay = document.getElementById('modal-overlay');
+  document.getElementById('modal-title').textContent = id ? '編輯標案' : '新增標案';
+  const bid = id ? bids.find(b=>b.id===id) : null;
+  document.getElementById('f-org-short').value  = bid?.orgShort   || '';
+  document.getElementById('f-org-full').value   = bid?.orgFull    || '';
+  document.getElementById('f-name').value       = bid?.name       || '';
+  document.getElementById('f-type').value       = bid?.type       || '工程';
+  document.getElementById('f-status').value     = bid?.status     || 'tracking';
+  document.getElementById('f-budget').value     = bid?.budget     || '';
+  document.getElementById('f-amount').value     = bid?.amount     || '';
+  document.getElementById('f-deadline').value   = bid?.deadline   || '';
+  document.getElementById('f-contract-end').value = bid?.contractEnd || '';
+  document.getElementById('f-notes').value      = bid?.notes      || '';
+  overlay.classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+  editingId = null;
+}
+
+document.getElementById('add-btn').addEventListener('click', () => openModal(null));
+document.getElementById('modal-cancel').addEventListener('click', closeModal);
+document.getElementById('modal-overlay').addEventListener('click', e => {
+  if (e.target === e.currentTarget) closeModal();
+});
+
+document.getElementById('modal-save').addEventListener('click', () => {
+  const data = {
+    orgShort:    document.getElementById('f-org-short').value.trim(),
+    orgFull:     document.getElementById('f-org-full').value.trim(),
+    name:        document.getElementById('f-name').value.trim(),
+    type:        document.getElementById('f-type').value,
+    status:      document.getElementById('f-status').value,
+    budget:      document.getElementById('f-budget').value,
+    amount:      document.getElementById('f-amount').value,
+    deadline:    document.getElementById('f-deadline').value,
+    contractEnd: document.getElementById('f-contract-end').value,
+    notes:       document.getElementById('f-notes').value.trim(),
+  };
+  if (!data.name && !data.orgShort) { alert('請至少填入案名或機關名稱'); return; }
+  if (editingId) {
+    const idx = bids.findIndex(b=>b.id===editingId);
+    bids[idx] = { ...bids[idx], ...data };
+  } else {
+    bids.push({ id: genId(), todos: [], ...data });
+  }
+  save(bids);
+  closeModal();
+  render();
+});
+
+// ─────────────────────────────────────────────
+//  TABS & SEARCH
+// ─────────────────────────────────────────────
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    currentTab = btn.dataset.tab;
+    render();
+  });
+});
+document.getElementById('search-input').addEventListener('input', e => {
+  currentSearch = e.target.value.trim();
+  render();
+});
+
+// ─────────────────────────────────────────────
+//  EXPORT / IMPORT
+// ─────────────────────────────────────────────
+document.getElementById('export-btn').addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(bids, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `ohiro_bids_${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+});
+document.getElementById('import-file').addEventListener('change', e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try {
+      const imported = JSON.parse(ev.target.result);
+      if (!Array.isArray(imported)) throw new Error();
+      if (confirm(`匯入 ${imported.length} 筆標案？（現有資料將被覆蓋）`)) {
+        bids = imported;
+        save(bids);
+        render();
+      }
+    } catch { alert('JSON 格式錯誤，請確認匯出的檔案'); }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+});
+
+// ─────────────────────────────────────────────
+//  SEED DATA（第一次開啟示範用）
+// ─────────────────────────────────────────────
+function seedIfEmpty() {
+  if (bids.length > 0) return;
+  bids = [
+    {
+      id: genId(),
+      orgShort: '吉安國中', orgFull: '花蓮縣立吉安國民中學',
+      name: '115年度家政教室電力改善工程',
+      type: '工程', status: 'active',
+      budget: 500000, amount: 269799,
+      deadline: '2025-03-15', contractEnd: '2025-05-31',
+      notes: '30天工期，1年保固。押標金已退。',
+      todos: [
+        { text: '繳納履約保證金', due: '2025-04-05', done: false },
+        { text: '投保工程綜合險', due: '2025-04-05', done: true },
+        { text: '提交開工報告', due: '2025-04-10', done: false },
+      ]
+    },
+    {
+      id: genId(),
+      orgShort: '台糖花東', orgFull: '台灣糖業股份有限公司花東區處',
+      name: '旅館區供水設備購置',
+      type: '財物', status: 'active',
+      budget: 400000, amount: 334320,
+      deadline: '2024-10-20', contractEnd: '2025-03-31',
+      notes: 'NT$334,320 已得標。履約保證金 NT$16,716。',
+      todos: [
+        { text: '送審設備規格', due: '2025-04-02', done: false },
+        { text: '交貨驗收', due: '2025-04-20', done: false },
+      ]
+    },
+    {
+      id: genId(),
+      orgShort: '花蓮縣衛生局', orgFull: '花蓮縣衛生局',
+      name: '戶外儲能（移動）電源採購',
+      type: '財物', status: 'tracking',
+      budget: 300000, amount: null,
+      deadline: '2025-04-15', contractEnd: null,
+      notes: '',
+      todos: []
+    },
+  ];
+  save(bids);
+}
+
+// ─────────────────────────────────────────────
+//  SETUP
+// ─────────────────────────────────────────────
+function showSetup() {
+  const cfg = getCfg();
+  document.getElementById('cfg-gist-id').value    = cfg.gistId    || '';
+  document.getElementById('cfg-gist-token').value = cfg.gistToken || '';
+  document.getElementById('setup-overlay').classList.add('open');
+}
+function hideSetup() {
+  document.getElementById('setup-overlay').classList.remove('open');
+}
+document.getElementById('cfg-save').addEventListener('click', () => {
+  const id    = document.getElementById('cfg-gist-id').value.trim();
+  const token = document.getElementById('cfg-gist-token').value.trim();
+  if (!id || !token) { alert('請填入 Gist ID 和 Token'); return; }
+  saveCfg({ gistId: id, gistToken: token });
+  hideSetup();
+  gistRead();
+});
+
+// 在 data-bar 加入設定按鈕（動態插入）
+document.addEventListener('DOMContentLoaded', () => {
+  const bar = document.getElementById('sync-btn');
+  if (bar) {
+    const btn = document.createElement('button');
+    btn.className = 'data-btn';
+    btn.textContent = '⚙ 設定';
+    btn.addEventListener('click', showSetup);
+    bar.parentNode.insertBefore(btn, bar.nextSibling);
+  }
+});
+
+// ─────────────────────────────────────────────
+//  INIT
+// ─────────────────────────────────────────────
+document.getElementById('today-date').textContent = new Date().toLocaleDateString('zh-TW', {
+  year:'numeric', month:'long', day:'numeric', weekday:'short'
+});
+
+document.getElementById('sync-btn').addEventListener('click', () => gistRead());
+
+// 先用 localStorage 快速顯示，再從 Gist 拉最新資料
+if (bids.length === 0) seedIfEmpty();
+render();
+// 若尚未設定則顯示設定畫面，否則自動同步
+if (!getGistId() || !getGistToken()) {
+  showSetup();
+  setSyncStatus('error', '尚未設定');
+} else {
+  gistRead();
+}
+</script>
+</body>
+</html>
